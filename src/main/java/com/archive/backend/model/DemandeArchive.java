@@ -19,9 +19,9 @@ public class DemandeArchive {
 
     private String statut; // EN_ATTENTE, VALIDEE, REFUSEE
 
-    // ✅ NOUVEAU : motif de la demande
+
     @Column(length = 1000)
-    private String motif;
+    private String description;
 
     // ✅ NOUVEAU : date retour prévue
     private Date dateRetourPrevue;

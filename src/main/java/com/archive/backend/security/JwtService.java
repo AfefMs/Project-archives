@@ -18,7 +18,8 @@ public class JwtService {
     private static final String SECRET_KEY =
             "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
 
-    private static final long EXPIRATION = 1000 * 60 * 60 * 24;
+    // 🔐 Durée du token : 30 jours
+    private static final long EXPIRATION = 1000L * 60 * 60 * 24 * 30;
 
     public String generateToken(UserDetails userDetails) {
 

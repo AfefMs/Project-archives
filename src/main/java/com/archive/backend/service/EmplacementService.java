@@ -22,6 +22,17 @@ public class EmplacementService {
         return repository.save(e);
     }
 
+    /**
+     * ✏️ Modifier un emplacement existant
+     */
+    public Emplacement update(Long id, Emplacement emplacementModifie) {
+        Emplacement emplacement = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Emplacement introuvable avec ID: " + id));
+        emplacement.setCode(emplacementModifie.getCode());
+        emplacement.setZone(emplacementModifie.getZone());
+        return repository.save(emplacement);
+    }
+
     public void delete(Long id) {
         repository.deleteById(id);
     }

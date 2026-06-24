@@ -17,7 +17,7 @@ public class DemandeArchiveDto {
     private Long demandeurId;
 
     // ✅ nouveaux champs
-    private String motif;
+    private String description;
 
     private Date dateRetourPrevue;
 }

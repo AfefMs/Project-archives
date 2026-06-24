@@ -98,7 +98,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/notifications/**")
                         .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
 
-                        // ✅ Utilisateurs (FIX IMPORTANT ✅)
+                        // ✅ Code-barres (tous les rôles peuvent voir/scanner/imprimer)
+                        .requestMatchers("/api/codebarres/**")
+                        .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
+
+                        // ✅ Utilisateurs
                         .requestMatchers(HttpMethod.GET, "/api/utilisateurs/**")
                         .hasAnyRole("ADMIN", "AGENT_ARCHIVE")
 

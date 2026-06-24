@@ -18,7 +18,17 @@ public class ZoneService {
         return repository.findAll();
     }
 
-    public Zone save(Zone zone) {
+    public Zone save(Zone z) {
+        return repository.save(z);
+    }
+
+    /**
+     * ✏️ Modifier une zone existante
+     */
+    public Zone update(Long id, Zone zoneModifiee) {
+        Zone zone = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Zone introuvable avec ID: " + id));
+        zone.setNom(zoneModifiee.getNom());
         return repository.save(zone);
     }
 

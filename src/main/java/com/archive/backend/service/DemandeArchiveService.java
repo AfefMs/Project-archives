@@ -77,8 +77,8 @@ public class DemandeArchiveService {
             throw new RuntimeException("Archive indisponible.");
         }
 
-        if (dto.getMotif() == null || dto.getMotif().trim().length() < 5) {
-            throw new RuntimeException("Veuillez préciser le motif de la demande.");
+        if (dto.getDescription() == null || dto.getDescription().trim().length() < 5) {
+            throw new RuntimeException("Veuillez préciser la description de la demande.");
         }
 
         DemandeArchive demande = new DemandeArchive();
@@ -86,7 +86,7 @@ public class DemandeArchiveService {
         demande.setStatut("EN_ATTENTE");
         demande.setArchive(archive);
         demande.setDemandeur(demandeur);
-        demande.setMotif(dto.getMotif());
+        demande.setDescription(dto.getDescription());
         demande.setDateRetourPrevue(dto.getDateRetourPrevue());
 
         DemandeArchive saved = repository.save(demande);
@@ -184,7 +184,7 @@ public class DemandeArchiveService {
         dto.setStatut(d.getStatut());
         dto.setArchiveId(d.getArchive().getId());
         dto.setDemandeurId(d.getDemandeur().getId());
-        dto.setMotif(d.getMotif());
+        dto.setDescription(d.getDescription());
         dto.setDateRetourPrevue(d.getDateRetourPrevue());
         return dto;
     }
