@@ -16,8 +16,10 @@ public class DemandeArchiveDto {
 
     private Long demandeurId;
 
-    // ✅ nouveaux champs
     private String description;
 
     private Date dateRetourPrevue;
+
+    // ⭐ NOUVEAU : date de retour réel
+    private Date dateRetourReel;
 }

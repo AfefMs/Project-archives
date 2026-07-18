@@ -173,6 +173,99 @@ public class DemandeArchiveService {
         return convertToDto(saved);
     }
 
+    // ⭐ CONFIRMATION DE RETOUR — réservée à ADMIN / AGENT_ARCHIVE
+    @Transactional
+    public DemandeArchiveDto rendre(Long id, String userEmail) {
+
+        DemandeArchive demande = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Demande non trouvée"));
+
+        // 1. Vérifier que le statut est VALIDEE
+        if (!"VALIDEE".equals(demande.getStatut())) {
+            throw new RuntimeException(
+                    "Impossible de confirmer le retour : la demande n'a pas le statut VALIDEE (statut actuel : "
+                            + demande.getStatut() + ")"
+            );
+        }
+
+        // 2. Vérifier que c'est bien ADMIN ou AGENT_ARCHIVE qui confirme
+        Utilisateur current = utilisateurRepository.findByEmailIgnoreCase(userEmail)
+                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+
+        String role = current.getRole().getLibelle();
+
+        if (!"ADMIN".equalsIgnoreCase(role) && !"AGENT_ARCHIVE".equalsIgnoreCase(role)) {
+            throw new RuntimeException("Seul un administrateur ou agent d'archive peut confirmer le retour");
+        }
+
+        // 3. Mettre à jour le statut et la date de retour
+        demande.setStatut("RENDUE");
+        demande.setDateRetourReel(new Date());
+        DemandeArchive saved = repository.save(demande);
+
+        // 4. Rendre l'archive à nouveau disponible
+        Archive archive = demande.getArchive();
+        archive.setDisponible(true);
+        archiveRepository.save(archive);
+
+        // 5. Créer un mouvement "RETOUR" pour tracer
+        MouvementArchive mouvement = new MouvementArchive();
+        mouvement.setTypeMouvement("RETOUR");
+        mouvement.setDateMouvement(new Date());
+        mouvement.setArchive(archive);
+        mouvement.setAgent(current);
+        mouvementArchiveRepository.save(mouvement);
+
+        // 6. Vérifier si retard
+        boolean enRetard = false;
+        long joursRetard = 0;
+        if (demande.getDateRetourPrevue() != null) {
+            Date now = new Date();
+            if (now.after(demande.getDateRetourPrevue())) {
+                enRetard = true;
+                long diffMs = now.getTime() - demande.getDateRetourPrevue().getTime();
+                joursRetard = diffMs / (24 * 60 * 60 * 1000);
+            }
+        }
+
+        // 7. Notification à l'employé (information : le retour a été confirmé)
+        String messageEmploye;
+        if (enRetard) {
+            messageEmploye = String.format(
+                    "✅ Le retour de l'archive %s a été confirmé par l'agent. (Retard : %d jour(s))",
+                    archive.getReference(), joursRetard
+            );
+        } else {
+            messageEmploye = String.format(
+                    "✅ Le retour de l'archive %s a été confirmé. Merci !",
+                    archive.getReference()
+            );
+        }
+        notificationService.createNotification(messageEmploye, demande.getDemandeur());
+
+        // 8. Notification aux autres ADMIN + AGENT_ARCHIVE
+        List<Utilisateur> receivers = utilisateurRepository.findByRole_LibelleIn(
+                List.of("ADMIN", "AGENT_ARCHIVE")
+        );
+
+        String messageAdmin = String.format(
+                "📦 Retour de l'archive %s (%s) confirmé par %s%s",
+                archive.getReference(),
+                demande.getDemandeur().getNom(),
+                current.getNom(),
+                enRetard ? " (avec " + joursRetard + " jour(s) de retard)" : ""
+        );
+
+        for (Utilisateur user : receivers) {
+            // Ne pas notifier celui qui vient de confirmer
+            if (!user.getId().equals(current.getId())) {
+                notificationService.createNotification(messageAdmin, user);
+            }
+        }
+
+        return convertToDto(saved);
+    }
+
     public void delete(Long id) {
         repository.deleteById(id);
     }
@@ -186,6 +279,7 @@ public class DemandeArchiveService {
         dto.setDemandeurId(d.getDemandeur().getId());
         dto.setDescription(d.getDescription());
         dto.setDateRetourPrevue(d.getDateRetourPrevue());
+        dto.setDateRetourReel(d.getDateRetourReel());
         return dto;
     }
 }

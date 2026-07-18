@@ -6,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/notifications")
 public class NotificationController {
@@ -39,5 +41,19 @@ public class NotificationController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    // ═══════════════════════════════════════════════════
+    // 🆕 NOUVEAU : Test manuel notifications de retard
+    // ═══════════════════════════════════════════════════
+
+    /**
+     * 🧪 Déclencher MANUELLEMENT la vérification des retards
+     *
+     * URL : GET http://localhost:8081/api/notifications/verifier-retards
+     */
+    @GetMapping("/verifier-retards")
+    public Map<String, Object> verifierRetardsManuel() {
+        return service.verifierRetardsArchives();
     }
 }

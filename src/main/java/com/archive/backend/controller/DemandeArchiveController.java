@@ -32,15 +32,22 @@ public class DemandeArchiveController {
         return service.save(dto, authentication.getName());
     }
 
-    // ✅ ADMIN/AGENT valide/refuse
+    // ✅ ADMIN/AGENT valide
     @PutMapping("/{id}/valider")
     public DemandeArchiveDto valider(@PathVariable Long id, Authentication authentication) {
         return service.valider(id, authentication.getName());
     }
 
+    // ✅ ADMIN/AGENT refuse
     @PutMapping("/{id}/refuser")
     public DemandeArchiveDto refuser(@PathVariable Long id, Authentication authentication) {
         return service.refuser(id, authentication.getName());
+    }
+
+    // ⭐ NOUVEAU : Rendre une archive
+    @PutMapping("/{id}/rendre")
+    public DemandeArchiveDto rendre(@PathVariable Long id, Authentication authentication) {
+        return service.rendre(id, authentication.getName());
     }
 
     // ✅ ADMIN delete

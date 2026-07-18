@@ -17,14 +17,16 @@ public class DemandeArchive {
 
     private Date dateDemande;
 
-    private String statut; // EN_ATTENTE, VALIDEE, REFUSEE
-
+    private String statut; // EN_ATTENTE, VALIDEE, REFUSEE, RENDUE
 
     @Column(length = 1000)
     private String description;
 
-    // ✅ NOUVEAU : date retour prévue
+    // ✅ date retour prévue
     private Date dateRetourPrevue;
+
+    // ⭐ NOUVEAU : date à laquelle l'archive a été VRAIMENT rendue
+    private Date dateRetourReel;
 
     @ManyToOne
     @JoinColumn(name = "utilisateur_id")

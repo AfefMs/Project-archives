@@ -76,6 +76,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
 
+                        // ✅ 🤖 IA - Classification automatique (tous les rôles authentifiés)
+                        .requestMatchers("/api/ai/**")
+                        .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
+
                         // ✅ Documents
                         .requestMatchers("/api/documents/**")
                         .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
@@ -102,6 +106,20 @@ public class SecurityConfig {
                         .requestMatchers("/api/codebarres/**")
                         .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
 
+                        // ✅ Zones et Emplacements
+                        .requestMatchers("/api/zones/**")
+                        .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
+                        .requestMatchers("/api/emplacements/**")
+                        .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
+
+                        // ✅ Types d'archive
+                        .requestMatchers("/api/types-archive/**")
+                        .hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
+
+                        // ✅ Mouvements
+                        .requestMatchers("/api/mouvements/**")
+                        .hasAnyRole("ADMIN", "AGENT_ARCHIVE")
+
                         // ✅ Utilisateurs
                         .requestMatchers(HttpMethod.GET, "/api/utilisateurs/**")
                         .hasAnyRole("ADMIN", "AGENT_ARCHIVE")
@@ -114,6 +132,8 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.DELETE, "/api/utilisateurs/**")
                         .hasRole("ADMIN")
+
+                        .requestMatchers("/api/ai-python/**").hasAnyRole("ADMIN", "AGENT_ARCHIVE", "EMPLOYE")
 
                         .anyRequest().authenticated()
                 )
